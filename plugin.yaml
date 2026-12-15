@@ -1,0 +1,5 @@
+name: temper-ontology
+version: 1.0.0
+description: "Inject a structured domain ontology verbatim into every agent session, so your agents stop improvising definitions."
+pip_dependencies:
+  - pyyaml

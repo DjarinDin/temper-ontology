@@ -1,0 +1,28 @@
+# Example ontology: a research and publication operation.
+#
+# Copy this file to ~/.hermes/memories/ONTOLOGY.yaml (or set
+# TEMPER_ONTOLOGY_PATH) and edit. These are generic starting points, not
+# Michael's personal definitions.
+
+research:
+  primary_source:
+    definition: "peer-reviewed research, or ultra-credible primary sources"
+    qualifies:
+      - peer-reviewed journals
+      - arXiv preprints from research organisations
+      - university working papers
+    does_not_qualify:
+      - news outlets
+      - podcasts and video
+      - blog posts
+      - project reports — label explicitly as "not peer-reviewed"
+    rule: "a claim stands on a primary source or it does not ship"
+    enforcement: "claims without a qualifying source get cut or labelled as contested"
+  citation:
+    definition: "the specific document a claim traces to"
+    rule: "every factual claim in a published piece carries a named, linked source"
+
+writing:
+  voice:
+    definition: "the house voice for published pieces"
+    rule: "plain, direct, no hype; the evidence carries the argument"

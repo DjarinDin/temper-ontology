@@ -1,0 +1,17 @@
+# Example ontology: a clinic or health-advice operation.
+#
+# Generic starting points. A real clinic ontology would encode its own
+# escalation thresholds, referral rules, and documentation voice.
+
+medical:
+  escalation:
+    definition: "when advice must become a recommendation to see a clinician"
+    rule: "frame urgent guidance as surviving-within-the-schedule, never as overriding committed obligations"
+  instruction_format:
+    definition: "how clinical guidance is delivered to the patient"
+    rule: "drill-structured, counted, staged; the patient self-tracks and tolerates symptoms calmly"
+
+records:
+  privacy:
+    definition: "what may leave the environment"
+    rule: " PHI stays local; only de-identified summaries cross a boundary"

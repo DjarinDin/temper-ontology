@@ -1,0 +1,19 @@
+# Example ontology: a coaching operation.
+#
+# Generic starting points. A real coaching ontology would encode the specific
+# reinforcement philosophy and drill conventions of the operation.
+
+coaching:
+  discipline:
+    definition: "how mistakes are handled during practice"
+    rule: "zero punishment, not even symbolic; reward successes loudly, ignore mistakes"
+    does_not_qualify:
+      - toe-taps, sprints, or any penalty framed as a consequence
+  drill_framing:
+    definition: "how drills are described to the athlete"
+    rule: "positive-valence rules only; the framing never names the failure mode"
+
+practice:
+  structure:
+    definition: "how a practice block is organised"
+    rule: "counted repetitions and staged progressions; the athlete self-tracks"
