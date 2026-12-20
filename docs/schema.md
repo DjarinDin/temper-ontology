@@ -14,7 +14,7 @@ domain_name:
 
 ## The contract
 
-1. **A domain is a area of your work where terms carry load.** Research,
+1. **A domain is an area of your work where terms carry load.** Research,
    medical advice, coaching, legal review, brand voice, site conventions. If
    two people (or two agents) would use the same word and mean different
    things, that word needs a parameter.
@@ -24,10 +24,8 @@ domain_name:
    lists draw the boundary explicitly — the value is in the negative space,
    the things that are *not* acceptable.
 
-3. **The ontology is injected verbatim, every session.** No retrieval, no
-   similarity search, no "recall when relevant." Every agent session starts
-   from the same definitions, in full. That is the whole point: the ontology
-   is a shared floor, not a search result.
+3. **Each new session loads the active profile’s definitions.** The plugin
+   renders YAML fields as prompt text, omitting comments and YAML syntax.
 
 4. **Parameters are for classification, not storage.** Do not put facts in
    the ontology ("the server is at 10.0.0.1"). Put the *definitions* that
@@ -52,8 +50,6 @@ class/instance/restriction directly. Start simple.
 
 ## Sizing
 
-The plugin injects the rendered ontology with an 8,000-character budget. A
-five-domain ontology with two parameters each renders to roughly 2,500
-characters. Keep parameters terse: the definition and rule do the work, not
-prose. If you exceed the budget, the plugin truncates — split the overflow
-into a second, narrower ontology file and point `TEMPER_ONTOLOGY_PATH` at it.
+The rendered text, including both ontology tags, must fit within 4,000
+characters. Longer sections are skipped with a warning. Shorten the rules
+or select a smaller file with `TEMPER_ONTOLOGY_PATH`.

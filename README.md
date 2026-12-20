@@ -13,20 +13,19 @@ They contradict each other. The motor is fine; the factory has no blueprint.
 
 An ontology is a YAML file of structured domain parameters — definitions,
 qualifying criteria, and operative rules for the terms your work runs on. The
-`temper-ontology` plugin injects it verbatim into every agent session's system
-prompt, after the memory block. No retrieval, no similarity search, no "recall
-when relevant." Every session starts from the same definitions, in full.
-
-The ontology is a shared floor, not a search result.
+plugin renders these definitions after the memory block when Hermes builds
+a new session prompt. Existing sessions keep their original prompts.
 
 ## Install
 
 ```bash
-hermes plugins install temper-ontology
+hermes plugins install https://github.com/DjarinDin/temper-ontology
 ```
 
-Then write your ontology to `~/.hermes/memories/ONTOLOGY.yaml`, or point
-`TEMPER_ONTOLOGY_PATH` at any YAML file:
+Create `memories/ONTOLOGY.yaml` under the active Hermes profile's home
+(default `~/.hermes/memories/ONTOLOGY.yaml`). To share a file across profiles,
+set `TEMPER_ONTOLOGY_PATH` to its absolute path. A nonblank override takes
+precedence even if the file is missing.
 
 ```yaml
 research:
@@ -38,10 +37,13 @@ research:
     does_not_qualify:
       - news outlets
       - podcasts and video
-    rule: "a claim stands on a primary source or it does ship"
+    rule: "a claim stands on a primary source or it does not ship"
 ```
 
 Edit the file freely. The plugin re-reads it on the next session. No restart.
+Missing or invalid YAML produces no section. Keep the rendered section,
+including its tags, within 4,000 characters. If it is longer, the plugin
+logs a warning and skips the entire section to avoid partial rules.
 
 ## The schema
 

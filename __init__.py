@@ -1,19 +1,4 @@
-"""Temper ontology plugin.
-
-Loads a structured YAML ontology and injects it verbatim into every new agent
-session's system prompt, after the memory block. The point is not retrieval or
-similarity search: the ontology is always present, in full, so every agent
-session starts from the same definitions.
-
-The ontology file path is resolved in this order:
-
-1. ``TEMPER_ONTOLOGY_PATH`` environment variable, if set.
-2. ``~/.hermes/memories/ONTOLOGY.yaml`` (the default).
-
-Edit the YAML freely; the plugin re-reads it on the next session. No restart,
-no rebuild. The plugin is a thin loader on purpose: the value is the schema and
-the definitions, not the code.
-"""
+"""Render the active Hermes profile's ontology for each new session."""
 
 from __future__ import annotations
 
@@ -22,33 +7,32 @@ import os
 from pathlib import Path
 
 import yaml
+from hermes_constants import get_hermes_home
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_ONTOLOGY = Path.home() / ".hermes" / "memories" / "ONTOLOGY.yaml"
 _SECTION_ID = "temper-ontology"
-_MAX_CHARS = 8000
+_MAX_CHARS = 4_000
 
 
 def _ontology_path() -> Path:
     """Resolve the ontology file path from the environment, else the default."""
     env = os.environ.get("TEMPER_ONTOLOGY_PATH", "").strip()
-    return Path(env).expanduser() if env else _DEFAULT_ONTOLOGY
+    return Path(env).expanduser() if env else get_hermes_home() / "memories" / "ONTOLOGY.yaml"
 
 
 def _load_ontology() -> dict:
     """Load the ontology file. Returns an empty dict if missing or malformed."""
     path = _ontology_path()
-    if not path.exists():
-        logger.debug("Ontology file not found at %s", path)
-        return {}
     try:
-        with open(path, encoding="utf-8") as fh:
+        with path.open(encoding="utf-8") as fh:
             data = yaml.safe_load(fh)
-        return data if isinstance(data, dict) else {}
-    except Exception as exc:  # a malformed ontology must never break the session
-        logger.warning("Failed to load ontology from %s: %s", path, exc)
+    except FileNotFoundError:
         return {}
+    except (OSError, UnicodeError, yaml.YAMLError) as exc:
+        logger.warning("Cannot load ontology at %s (%s)", path, type(exc).__name__)
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def _format(ontology: dict) -> str:
@@ -73,21 +57,24 @@ def _format(ontology: dict) -> str:
             else:
                 lines.append(f"  {param_name}: {param_def}")
         lines.append("")
+    if len(lines) == 2:
+        return ""
     lines.append("</ontology>")
     return "\n".join(lines)
 
 
-def register(ctx):
-    """Register the ontology as a system-prompt section."""
+def _render(_session_info) -> str:
     content = _format(_load_ontology())
-    if not content:
-        logger.info("No ontology loaded; temper-ontology injects nothing.")
-        return
+    if len(content) > _MAX_CHARS:
+        logger.warning("Skipping ontology (%d characters, limit %d)", len(content), _MAX_CHARS)
+        return ""
+    return content
 
+
+def register(ctx):
     ctx.register_system_prompt_section(
         id=_SECTION_ID,
-        content=content,
+        content=_render,
         position="after_memory",
         max_chars=_MAX_CHARS,
     )
-    logger.info("temper-ontology registered a %d-char section.", len(content))

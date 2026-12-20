@@ -1,5 +1,5 @@
 name: temper-ontology
-version: 1.0.0
-description: "Inject a structured domain ontology verbatim into every agent session, so your agents stop improvising definitions."
+version: 1.0.1
+description: "Load shared definitions from the active profile when Hermes builds a new session prompt."
 pip_dependencies:
   - pyyaml
